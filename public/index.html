@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BidTok.live - Login & Live Auction</title>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body { background: #050811; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+  .box { width: 100%; max-width: 400px; background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+  .hidden { display: none !important; }
+  h2 { text-align: center; margin-bottom: 6px; color: #00f2ea; }
+  p.sub { text-align: center; font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+  input { width: 100%; background: #1e293b; border: 1px solid #334155; color: #fff; padding: 11px 14px; border-radius: 10px; margin-bottom: 12px; outline: none; }
+  button { width: 100%; background: #ff2a5f; color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+  .err { color: #f43f5e; font-size: 12px; text-align: center; margin-bottom: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 12px; }
+  .logout { width: auto; background: #334155; padding: 5px 10px; font-size: 11px; }
+  .card { background: #1e293b; padding: 14px; border-radius: 14px; margin-bottom: 12px; }
+  .price { font-size: 26px; font-weight: bold; color: #10b981; margin: 4px 0; }
+  .btns { display: flex; gap: 8px; margin-top: 10px; }
+  .chat { height: 110px; overflow-y: auto; background: #090d16; padding: 8px; border-radius: 10px; font-size: 12px; margin-bottom: 10px; }
+  .chat-row { display: flex; gap: 6px; }
+  .chat-row input { margin: 0; }
+  .chat-row button { width: auto; background: #00f2ea; color: #052e16; padding: 0 14px; }
+</style>
+</head>
+<body>
+
+  <!-- 1. LOGIN PAGE -->
+  <div id="login-view" class="box">
+    <h2>BidTok.live</h2>
+    <p class="sub">Sign in to join the Live Auction Room</p>
+    <div id="err" class="err hidden"></div>
+    <input id="userIn" placeholder="Enter Username (e.g., Chandrika)">
+    <input id="passIn" type="password" placeholder="Enter Password">
+    <button onclick="doLogin()">Login to Live Room</button>
+  </div>
+
+  <!-- 2. LIVE AUCTION DASHBOARD (Opens after Login) -->
+  <div id="app-view" class="box hidden">
+    <div class="top">
+      <span>Logged in: <strong id="me" style="color:#00f2ea;"></strong></span>
+      <button class="logout" onclick="doLogout()">Logout</button>
+    </div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; font-size:12px;">
+        <span style="color:#ff2a5f; font-weight:bold;">● LIVE AUCTION</span>
+        <span id="timer" style="color:#f59e0b; font-weight:bold;">00:30</span>
+      </div>
+      <h3 id="title" style="margin-top:6px;">Travis Scott × Jordan 1 Low</h3>
+      <div class="price" id="price">₹4,500</div>
+      <div style="font-size:11px; color:#94a3b8;">Leader: <strong id="leader" style="color:#fff;">@Aarav_M</strong></div>
+      <div class="btns">
+        <button onclick="bid(100)">+₹100</button>
+        <button onclick="bid(250)">+₹250</button>
+        <button onclick="bid(500)">+₹500</button>
+      </div>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chat-row">
+      <input id="msgIn" placeholder="Type live chat..." onkeydown="if(event.key==='Enter')send()">
+      <button onclick="send()">Send</button>
+    </div>
+  </div>
+
+<script>
+  const socket = io();
+  let currentUser = '';
+
+  async function doLogin() {
+    const username = document.getElementById('userIn').value.trim();
+    const password = document.getElementById('passIn').value.trim();
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!data.success) {
+      const err = document.getElementById('err');
+      err.innerText = data.message;
+      err.classList.remove('hidden');
+      return;
+    }
+    currentUser = data.user;
+    document.getElementById('me').innerText = currentUser;
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('app-view').classList.remove('hidden');
+  }
+
+  function doLogout() {
+    currentUser = '';
+    document.getElementById('app-view').classList.add('hidden');
+    document.getElementById('login-view').classList.remove('hidden');
+  }
+
+  function updateUI(d) {
+    document.getElementById('title').innerText = d.title;
+    document.getElementById('price').innerText = '₹' + d.highestBid.toLocaleString();
+    document.getElementById('leader').innerText = d.leader;
+  }
+
+  socket.on('init_state', updateUI);
+  socket.on('bid_updated', (d) => {
+    updateUI(d);
+    const c = document.getElementById('chat');
+    c.innerHTML += `<div><b style="color:#10b981">${d.leader}</b> bid ₹${d.highestBid.toLocaleString()}</div>`;
+    c.scrollTop = c.scrollHeight;
+  });
+  socket.on('timer_update', (t) => {
+    document.getElementById('timer').innerText = '00:' + (t < 10 ? '0' + t : t);
+  });
+  socket.on('new_chat', (m) => {
+    const c = document.getElementById('chat');
+    c.innerHTML += `<div><b style="color:#00f2ea">${m.user}:</b> ${m.text}</div>`;
+    c.scrollTop = c.scrollHeight;
+  });
+
+  function bid(inc) { socket.emit('place_bid', { user: currentUser, increment: inc }); }
+  function send() {
+    const inp = document.getElementById('msgIn');
+    if (inp.value.trim()) { socket.emit('send_chat', { user: currentUser, text: inp.value }); inp.value = ''; }
+  }
+</script>
+</body>
+</html>
