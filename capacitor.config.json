@@ -1,0 +1,8 @@
+{
+  "appId": "live.bidtok.app",
+  "appName": "BidTok.live",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  }
+}
