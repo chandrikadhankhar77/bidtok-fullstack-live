@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BidTok LiveKit Show Room</title>
+<script src="https://jsdelivr.net"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: #050507; color: #fff; display: flex; justify-content: center; }
+  .room { position: relative; width: 100%; max-width: 420px; height: 100vh; background: #0d0d0f; overflow: hidden; }
+  video { width: 100%; height: 100%; object-fit: cover; background: #111827; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; pointer-events: none; }
+  .top { display: flex; justify-content: space-between; }
+  .badge { background: #ef4444; padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 12px; }
+  .lot { background: rgba(0,0,0,0.75); color: #ffde00; padding: 4px 12px; border-radius: 12px; font-weight: 800; font-size: 12px; }
+  .bottom { pointer-events: auto; display: flex; flex-direction: column; gap: 8px; }
+  .chat { max-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+  .msg { background: rgba(13,13,15,0.82); padding: 5px 10px; border-radius: 10px; font-size: 12px; width: fit-content; }
+  .msg b { color: #ffde00; }
+  .card { background: rgba(22,22,27,0.92); border: 1px solid #2a2a35; border-radius: 16px; padding: 14px; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .price { font-size: 24px; font-weight: 900; color: #ffde00; }
+  .btn-next { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  .btn-bid { width: 100%; background: #ffde00; color: #000; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer; }
+  .form { display: flex; gap: 6px; }
+  .form input { flex: 1; background: rgba(22,22,27,0.92); border: 1px solid #333; color: #fff; padding: 9px 12px; border-radius: 20px; font-size: 12px; }
+  .form button { background: #ffde00; color: #000; border: none; padding: 0 16px; border-radius: 20px; font-weight: 800; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="room">
+  <!-- 1. पूरे शो के लिए एक ही लगातार चलने वाला LiveKit वीडियो -->
+  <video id="sellerVideo" autoplay playsinline muted></video>
+
+  <!-- 2. ऊपर पारदर्शी चैट और बदलते हुए लॉट्स -->
+  <div class="overlay">
+    <div class="top">
+      <span class="badge">LIVE • ONE PERSISTENT STREAM</span>
+      <span class="lot" id="lotBadge">LOT #1</span>
+    </div>
+
+    <div class="bottom">
+      <div class="chat" id="chatBox">
+        <div class="msg"><b>@Aarav_M:</b> Connected to LiveKit room!</div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-size:11px;color:#9ca3af">CURRENT AUCTION ITEM</div>
+            <div class="price" id="priceTag">₹4,500</div>
+          </div>
+          <button class="btn-next" onclick="startNextLot()">Next Lot ➔</button>
+        </div>
+        <button class="btn-bid" id="bidBtn" onclick="placeBid()">⚡ BID ₹4,750</button>
+      </div>
+
+      <form class="form" onsubmit="sendChat(event)">
+        <input id="chatIn" placeholder="Send chat on top of video..." />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  let lot = 1, currentBid = 4500;
+
+  // LiveKit Room कनेक्शन (पूरे शो में एक ही बार जुड़ता है — Next Lot पर रीकनेक्ट नहीं होता)
+  async function connectLiveKitShow() {
+    try {
+      const res = await fetch('/api/livekit-token?showId=show-01&username=Chandrika&role=seller');
+      const { token, url } = await res.json();
+      const room = new LivekitClient.Room();
+      await room.connect(url, token);
+      await room.localParticipant.enableCameraAndMicrophone();
+      room.localParticipant.videoTrackPublications.forEach(pub => {
+        if (pub.track) pub.track.attach(document.getElementById('sellerVideo'));
+      });
+    } catch (e) {
+      // लोकल/डेमो मोड में सीधा कैमरा चालू रखें
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      document.getElementById('sellerVideo').srcObject = stream;
+    }
+  }
+
+  function startNextLot() {
+    lot++;
+    currentBid = 1000;
+    document.getElementById('lotBadge').innerText = 'LOT #' + lot;
+    document.getElementById('priceTag').innerText = '₹' + currentBid.toLocaleString();
+    document.getElementById('bidBtn').innerText = '⚡ BID ₹1,250';
+    addMsg('@System', 'Moved to LOT #' + lot + ' — Video stayed connected without reconnecting!');
+  }
+
+  function placeBid() {
+    currentBid += 250;
+    document.getElementById('priceTag').innerText = '₹' + currentBid.toLocaleString();
+    document.getElementById('bidBtn').innerText = '⚡ BID ₹' + (currentBid + 250).toLocaleString();
+    addMsg('@Chandrika', 'Bid ₹' + currentBid.toLocaleString());
+  }
+
+  function sendChat(e) {
+    e.preventDefault();
+    const inp = document.getElementById('chatIn');
+    if (!inp.value.trim()) return;
+    addMsg('@Chandrika', inp.value);
+    inp.value = '';
+  }
+
+  function addMsg(user, text) {
+    const box = document.getElementById('chatBox');
+    box.innerHTML += `<div class="msg"><b>${user}:</b> ${text}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  connectLiveKitShow();
+</script>
+</body>
+</html>
