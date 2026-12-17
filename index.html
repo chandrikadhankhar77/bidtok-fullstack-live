@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BidTok.live</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 2-Column Live Feed Screen -->
+    <div id="feedScreen">
+      <div class="top-bar">
+        <div class="brand">Bid<span>Tok</span>.live</div>
+        <div class="search-box">🔍 Search live shows...</div>
+      </div>
+
+      <div class="feed-grid">
+        <div class="card" onclick="openLiveRoom('Travis Scott x Jordan 1 Low', 4500)">
+          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent), url('https://unsplash.com');">
+            <span class="badge-live">LIVE • 1.2K</span>
+            <span class="badge-price">₹4,500</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Travis Scott x Jordan 1</div>
+            <div class="card-host">@SneakerVault_IN</div>
+          </div>
+        </div>
+
+        <div class="card" onclick="openLiveRoom('Vintage Seiko Watch', 3200)">
+          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent), url('https://unsplash.com');">
+            <span class="badge-live">LIVE • 842</span>
+            <span class="badge-price">₹3,200</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Vintage Seiko Watch</div>
+            <div class="card-host">@TimepieceClub</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Video Room Screen -->
+    <div id="roomScreen" class="room">
+      <video id="sellerCam" autoplay playsinline muted></video>
+      <div class="overlay">
+        <div class="room-top">
+          <button class="btn-back" onclick="closeLiveRoom()">← Feed</button>
+          <span class="lot-pill" id="lotLabel">LOT #1 • @SneakerVault_IN</span>
+        </div>
+
+        <div class="dock">
+          <div class="chat-box" id="chatBox">
+            <div class="msg"><b>@Aarav_M:</b> Camera stream is crystal clear!</div>
+            <div class="msg"><b>@Priya_K:</b> Ready for the next lot 🔥</div>
+          </div>
+
+          <div class="bid-panel">
+            <div class="bid-row">
+              <div>
+                <div style="font-size:11px; color:#9ca3af;" id="itemTitle">CURRENT ITEM</div>
+                <div class="bid-val" id="bidDisplay">₹4,500</div>
+              </div>
+              <button class="btn-next" onclick="nextLot()">Next Lot ➔</button>
+            </div>
+            <button class="btn-yellow" id="bidBtn" onclick="placeBid()">⚡ BID ₹4,750</button>
+          </div>
+
+          <form class="chat-form" onsubmit="sendChat(event)">
+            <input id="chatInput" placeholder="Say something in chat..." />
+            <button type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="closeLiveRoom()">🏠<br>Home</button>
+      <button class="nav-btn" onclick="closeLiveRoom()">🔥<br>Browse</button>
+      <button class="nav-btn" onclick="openLiveRoom('Live Seller Stream', 1500)">➕<br>Sell</button>
+      <button class="nav-btn">🔔<br>Activity</button>
+      <button class="nav-btn">👤<br>Profile</button>
+    </nav>
+  </div>
+
+  <script>
+    let currentBid = 4500;
+    let lotNumber = 1;
+    let cameraStarted = false;
+
+    async function openLiveRoom(title, startBid) {
+      document.getElementById('feedScreen').style.display = 'none';
+      document.getElementById('roomScreen').classList.add('active');
+      document.getElementById('itemTitle').innerText = title.toUpperCase();
+      currentBid = startBid;
+      lotNumber = 1;
+      updateUI();
+
+      // पूरे शो में केवल 1 बार कैमरा चालू होगा (Next Lot पर वीडियो रीकनेक्ट नहीं होगा)
+      if (!cameraStarted) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          document.getElementById('sellerCam').srcObject = stream;
+          cameraStarted = true;
+        } catch (e) {
+          console.log('Camera preview fallback active');
+        }
+      }
+    }
+
+    function closeLiveRoom() {
+      document.getElementById('roomScreen').classList.remove('active');
+      document.getElementById('feedScreen').style.display = 'block';
+    }
+
+    function placeBid() {
+      currentBid += 250;
+      updateUI();
+      addMessage('@Chandrika', `Bid ₹${currentBid.toLocaleString()}!`);
+    }
+
+    function nextLot() {
+      lotNumber++;
+      currentBid = 1000;
+      updateUI();
+      addMessage('@System', `Started LOT #${lotNumber} (Stream connected without interruption)`);
+    }
+
+    function updateUI() {
+      document.getElementById('lotLabel').innerText = `LOT #${lotNumber} • LIVE`;
+      document.getElementById('bidDisplay').innerText = `₹${currentBid.toLocaleString()}`;
+      document.getElementById('bidBtn').innerText = `⚡ BID ₹${(currentBid + 250).toLocaleString()}`;
+    }
+
+    function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      if (!input.value.trim()) return;
+      addMessage('@Chandrika', input.value);
+      input.value = '';
+    }
+
+    function addMessage(user, text) {
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<div class="msg"><b>${user}:</b> ${text}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
+</body>
+</html>
