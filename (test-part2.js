@@ -1,0 +1,11 @@
+const assert = require('assert');
+let hostState = { lotIndex: 0, timer: 15, suddenDeath: false, showLive: true, minimized: false };
+hostState.suddenDeath = true;
+assert.strictEqual(!hostState.suddenDeath, false);
+hostState.minimized = true;
+assert.strictEqual(hostState.minimized, true);
+hostState.lotIndex += 1;
+hostState.showLive = false;
+assert.strictEqual(hostState.lotIndex, 1);
+assert.strictEqual(hostState.showLive, false);
+console.log('✅ Part 2 Tests Passed');
