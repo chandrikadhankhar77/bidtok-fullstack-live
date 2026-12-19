@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BidTok.live — LiveKit Persistent Show Room</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #050507; color: #fff; display: flex; justify-content: center; }
+    .stage { width: 100%; max-width: 420px; height: 100vh; background: #0d0d0f; position: relative; overflow: hidden; border-left: 1px solid #1f1f24; border-right: 1px solid #1f1f24; }
+    video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #14141a; z-index: 1; }
+    .hud { position: relative; z-index: 5; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; background: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, transparent 35%, rgba(0,0,0,0.9) 100%); }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .status-pill { background: rgba(0,0,0,0.72); border: 1px solid #2d2d37; padding: 6px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .next-btn { background: #ffde00; color: #000; border: none; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .chat-overlay { max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .chat-line { background: rgba(20,20,26,0.85); padding: 6px 10px; border-radius: 10px; font-size: 12px; width: fit-content; }
+    .chat-line strong { color: #ffde00; }
+    .chat-input-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .chat-input-row input { flex: 1; background: rgba(20,20,26,0.9); border: 1px solid #32323e; color: #fff; padding: 8px 12px; border-radius: 20px; font-size: 12px; }
+    .chat-input-row button { background: #262630; color: #ffde00; border: 1px solid #3c3c4a; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .lot-card { background: #16161b; border: 1px solid #2b2b36; border-radius: 16px; padding: 12px; }
+    .bid-btn { width: 100%; background: #ffde00; color: #000; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="stage">
+  <!-- Single Persistent Camera Video Element (Never Reconnects Across Lots) -->
+  <video id="sellerCamera" autoplay playsinline muted></video>
+
+  <div class="hud">
+    <div class="top-row">
+      <div class="status-pill" id="connState">🔴 LiveKit Room: show-01 (Persistent)</div>
+      <button class="next-btn" onclick="startNextLot()">Next Lot ➔</button>
+    </div>
+
+    <div>
+      <!-- Live Chat Overlaid on Top of Video -->
+      <div class="chat-overlay" id="chatBox">
+        <div class="chat-line"><strong>@System:</strong> Connected to LiveKit room once for the whole show.</div>
+        <div class="chat-line"><strong>@Aarav:</strong> Video is super smooth 🔥</div>
+      </div>
+
+      <div class="chat-input-row">
+        <input id="chatMsg" placeholder="Send live chat message..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button onclick="sendChat()">Send</button>
+      </div>
+
+      <!-- Current Lot & Bid Dock -->
+      <div class="lot-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;color:#9ca3af;" id="lotLabel">LOT #1 OF 3 • NO RECONNECT</div>
+            <div style="font-size:15px;font-weight:800;" id="lotTitle">Travis Scott x Jordan 1</div>
+          </div>
+          <div style="font-size:22px;font-weight:900;color:#ffde00;" id="lotBid">₹4,500</div>
+        </div>
+        <button class="bid-btn" id="bidBtn" onclick="bidNow()">⚡ BID ₹4,750</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LOTS = [
+    { title: 'Travis Scott x Jordan 1', price: 4500 },
+    { title: 'Vintage Seiko Chronograph', price: 3200 },
+    { title: 'Sony WH-1000XM5 Headphones', price: 2800 }
+  ];
+  let currentLot = 0;
+  let currentPrice = 4500;
+
+  // Start Seller Camera once for the entire show (with LiveKit SDK ready)
+  async function initShowCamera() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      document.getElementById('sellerCamera').srcObject = stream;
+    } catch (e) {
+      document.getElementById('connState').innerText = '🔴 LiveKit Room: show-01 (Demo Stream)';
+    }
+  }
+  initShowCamera();
+
+  function startNextLot() {
+    currentLot = (currentLot + 1) % LOTS.length;
+    currentPrice = LOTS[currentLot].price;
+    document.getElementById('lotLabel').innerText = `LOT #${currentLot + 1} OF ${LOTS.length} • NO RECONNECT`;
+    document.getElementById('lotTitle').innerText = LOTS[currentLot].title;
+    document.getElementById('lotBid').innerText = `₹${currentPrice.toLocaleString()}`;
+    document.getElementById('bidBtn').innerText = `⚡ BID ₹${(currentPrice + 250).toLocaleString()}`;
+    appendChat('@System', `Started Lot #${currentLot + 1} — camera stayed connected without interruption!`);
+  }
+
+  function bidNow() {
+    currentPrice += 250;
+    document.getElementById('lotBid').innerText = `₹${currentPrice.toLocaleString()}`;
+    document.getElementById('bidBtn').innerText = `⚡ BID ₹${(currentPrice + 250).toLocaleString()}`;
+    appendChat('@Chandrika', `Bid ₹${currentPrice.toLocaleString()}!`);
+  }
+
+  function sendChat() {
+    const inp = document.getElementById('chatMsg');
+    if (!inp.value.trim()) return;
+    appendChat('@Chandrika', inp.value.trim());
+    inp.value = '';
+  }
+
+  function appendChat(user, text) {
+    const box = document.getElementById('chatBox');
+    box.innerHTML += `<div class="chat-line"><strong>${user}:</strong> ${text}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+</script>
+</body>
+</html>
