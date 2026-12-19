@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Part 2: Host Console & Minimized Live Bar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: #050507; color: #fff; display: flex; justify-content: center; }
+  .shell { width: 100%; max-width: 420px; min-height: 100vh; background: #0d0d0f; padding: 16px; border-left: 1px solid #1f1f24; border-right: 1px solid #1f1f24; position: relative; }
+  .card { background: #16161b; border: 1px solid #262630; border-radius: 14px; padding: 14px; }
+  .timer { font-size: 36px; font-weight: 900; color: #ffde00; text-align: center; margin: 12px 0; }
+  .timer.sd { color: #ef4444; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn-y { flex: 1; background: #ffde00; color: #000; border: none; padding: 11px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-d { flex: 1; background: #23232d; color: #fff; border: 1px solid #353542; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .btn-r { flex: 1; background: #dc2626; color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .mini-bar { position: fixed; bottom: 14px; width: calc(100% - 32px); max-width: 388px; background: #1c1c24; border: 1px solid #ffde00; border-radius: 12px; padding: 10px 14px; display: none; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card" id="consoleCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span id="statusBadge" style="background:#ef4444;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;">● LIVE SHOW</span>
+      <button class="btn-d" style="flex:none;padding:5px 10px;font-size:11px;" onclick="minimize()">Minimize Bar ▁</button>
+    </div>
+    <div style="text-align:center;margin-top:14px;">
+      <div style="font-size:11px;color:#9ca3af;" id="lotCount">LOT #1 OF 2</div>
+      <h2 id="lotName" style="margin-top:4px;">Travis Scott x Jordan 1</h2>
+      <div class="timer" id="timer">00:15</div>
+      <div id="sdLabel" style="display:none;color:#f59e0b;font-size:11px;font-weight:800;">⚡ SUDDEN DEATH ACTIVE (NO EXTENSIONS)</div>
+    </div>
+    <div class="row">
+      <button class="btn-y" onclick="startTimer()">▶ Start Timer</button>
+      <button class="btn-d" onclick="triggerSuddenDeath()">⚡ Sudden Death</button>
+    </div>
+    <div class="row">
+      <button class="btn-d" onclick="nextLot()">Next Lot ➔</button>
+      <button class="btn-r" onclick="endShow()">End Show</button>
+    </div>
+  </div>
+  <div class="mini-bar" id="miniBar">
+    <span style="font-size:12px;font-weight:700;" id="miniText">🔴 Lot #1 • 00:15</span>
+    <button class="btn-y" style="flex:none;padding:6px 12px;font-size:11px;" onclick="expand()">Expand</button>
+  </div>
+</div>
+<script>
+  const lots = ['Travis Scott x Jordan 1', 'Vintage Seiko Watch'];
+  let idx = 0, sec = 15, suddenDeath = false, timerId = null, isLive = true;
+  function updateUI() {
+    const formatted = `00:${sec < 10 ? '0' + sec : sec}`;
+    document.getElementById('lotCount').innerText = `LOT #${idx + 1} OF ${lots.length}`;
+    document.getElementById('lotName').innerText = lots[idx];
+    document.getElementById('timer').innerText = formatted;
+    document.getElementById('miniText').innerText = `🔴 ${lots[idx]} • ${formatted}`;
+  }
+  function startTimer() {
+    if (!isLive) return;
+    clearInterval(timerId);
+    timerId = setInterval(() => { if (sec > 0) { sec--; updateUI(); } else clearInterval(timerId); }, 1000);
+  }
+  function triggerSuddenDeath() {
+    suddenDeath = true; sec = Math.min(sec, 10);
+    document.getElementById('sdLabel').style.display = 'block';
+    document.getElementById('timer').classList.add('sd');
+    updateUI();
+  }
+  function nextLot() {
+    clearInterval(timerId); suddenDeath = false;
+    document.getElementById('sdLabel').style.display = 'none';
+    document.getElementById('timer').classList.remove('sd');
+    idx = (idx + 1) % lots.length; sec = 15; updateUI();
+  }
+  function endShow() {
+    clearInterval(timerId); isLive = false;
+    document.getElementById('statusBadge').innerText = 'SHOW ENDED';
+    document.getElementById('statusBadge').style.background = '#4b5563';
+    document.getElementById('miniBar').style.display = 'none';
+  }
+  function minimize() { document.getElementById('consoleCard').style.display = 'none'; if (isLive) document.getElementById('miniBar').style.display = 'flex'; }
+  function expand() { document.getElementById('consoleCard').style.display = 'block'; document.getElementById('miniBar').style.display = 'none'; }
+  updateUI();
+</script>
+</body>
+</html>
