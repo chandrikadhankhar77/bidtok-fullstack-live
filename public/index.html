@@ -15,7 +15,8 @@
     .page.active { display: block; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .card { background: #18181b; border-radius: 12px; overflow: hidden; border: 1px solid #27272a; cursor: pointer; }
-    .thumb { height: 150px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 58px; }
+    .thumb { height: 150px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .thumb svg { width: 84px; height: 84px; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6)); }
     .live { position: absolute; top: 8px; left: 8px; background: #ef4444; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
     .price { position: absolute; bottom: 8px; left: 8px; background: #FFDE00; color: #000; font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 5px; }
     .info { padding: 8px; }
@@ -51,26 +52,37 @@
     <div id="p-home" class="page">
       <div id="heading" style="font-size:12px; color:#a1a1aa; margin-bottom:10px; font-weight:700;">🔥 TRENDING LIVE SHOWS</div>
       <div class="grid" id="grid">
+        <!-- Card 1: Sneaker Graphic -->
         <div class="card" onclick="openRoom('Travis Scott Jordan 1', 4500)">
-          <div class="thumb" style="background:linear-gradient(135deg,#dc2626,#18181b)">👟
+          <div class="thumb" style="background:linear-gradient(135deg,#b91c1c,#18181b)">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M8 42h48c2 0 4-2 4-5 0-4-4-6-10-7l-14-8-8 6-12-4-8 10v8z" fill="#fff"/><path d="M8 42h48v5H8z" fill="#FFDE00"/><path d="M26 32l12 3" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/></svg>
             <span class="live">LIVE • 1.2K</span><span class="price">₹4,500</span>
           </div>
           <div class="info"><div class="title">Travis Scott Jordan 1</div><div class="host">@SneakerVault</div></div>
         </div>
+
+        <!-- Card 2: Watch Graphic -->
         <div class="card" onclick="openRoom('Vintage Seiko Watch', 3200)">
-          <div class="thumb" style="background:linear-gradient(135deg,#ca8a04,#18181b)">⌚
+          <div class="thumb" style="background:linear-gradient(135deg,#b45309,#18181b)">
+            <svg viewBox="0 0 64 64" fill="none"><rect x="24" y="6" width="16" height="52" rx="3" fill="#d4d4d8"/><circle cx="32" cy="32" r="16" fill="#18181b" stroke="#FFDE00" stroke-width="3"/><path d="M32 22v10l7 4" stroke="#FFDE00" stroke-width="2.5" stroke-linecap="round"/></svg>
             <span class="live">LIVE • 842</span><span class="price">₹3,200</span>
           </div>
           <div class="info"><div class="title">Vintage Seiko Watch</div><div class="host">@TimepieceClub</div></div>
         </div>
+
+        <!-- Card 3: iPhone Graphic -->
         <div class="card" onclick="openRoom('iPhone 15 Pro', 28000)">
-          <div class="thumb" style="background:linear-gradient(135deg,#2563eb,#18181b)">📱
+          <div class="thumb" style="background:linear-gradient(135deg,#1d4ed8,#18181b)">
+            <svg viewBox="0 0 64 64" fill="none"><rect x="18" y="6" width="28" height="52" rx="6" fill="#09090b" stroke="#93c5fd" stroke-width="2.5"/><rect x="27" y="10" width="10" height="3" rx="1.5" fill="#3f3f46"/><circle cx="32" cy="34" r="7" stroke="#FFDE00" stroke-width="2"/></svg>
             <span class="live">LIVE • 2.4K</span><span class="price">₹28,000</span>
           </div>
           <div class="info"><div class="title">iPhone 15 Pro</div><div class="host">@TechDrops</div></div>
         </div>
+
+        <!-- Card 4: Headphones Graphic -->
         <div class="card" onclick="openRoom('Sony XM5 Headphones', 6500)">
-          <div class="thumb" style="background:linear-gradient(135deg,#7c3aed,#18181b)">🎧
+          <div class="thumb" style="background:linear-gradient(135deg,#6d28d9,#18181b)">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M14 34v-4c0-10 8-18 18-18s18 8 18 18v4" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="10" y="32" width="10" height="18" rx="5" fill="#FFDE00"/><rect x="44" y="32" width="10" height="18" rx="5" fill="#FFDE00"/></svg>
             <span class="live">LIVE • 615</span><span class="price">₹6,500</span>
           </div>
           <div class="info"><div class="title">Sony XM5 Headphones</div><div class="host">@AudioGear</div></div>
@@ -110,10 +122,10 @@
     </div>
 
     <div id="bottomNav" class="nav">
-      <button id="b-home" class="active" onclick="go('home')">🏠<br>Home</button>
-      <button id="b-browse" onclick="go('browse')">🔥<br>Browse</button>
-      <button id="b-sell" onclick="go('sell')">➕<br>Sell</button>
-      <button id="b-profile" onclick="go('profile')">👤<br>Profile</button>
+      <button id="b-home" class="active" onclick="go('home')">Home</button>
+      <button id="b-browse" onclick="go('browse')">Browse</button>
+      <button id="b-sell" onclick="go('sell')">Sell</button>
+      <button id="b-profile" onclick="go('profile')">Profile</button>
     </div>
   </div>
 
@@ -134,7 +146,7 @@
       if (t === 'home' || t === 'browse') {
         document.getElementById('p-home').classList.add('active');
         document.getElementById('b-' + t).classList.add('active');
-        document.getElementById('heading').innerText = t === 'home' ? '🔥 TRENDING LIVE SHOWS' : '🛍️ ALL CATEGORIES';
+        document.getElementById('heading').innerText = t === 'home' ? 'TRENDING LIVE SHOWS' : 'ALL CATEGORIES';
       } else {
         document.getElementById('p-' + t).classList.add('active');
         document.getElementById('b-' + t).classList.add('active');
@@ -153,25 +165,4 @@
       document.getElementById('chat').innerHTML += '<div><b>' + curUser + ':</b> Bid ₹' + curBid + '</div>';
     }
     function upd() {
-      document.getElementById('r-bid').innerText = '₹' + curBid;
-      document.getElementById('r-btn').innerText = '⚡ BID ₹' + (curBid + 250);
-    }
-    function send() {
-      var m = document.getElementById('msg');
-      if (!m.value) return;
-      document.getElementById('chat').innerHTML += '<div><b>' + curUser + ':</b> ' + m.value + '</div>';
-      m.value = '';
-    }
-    function addProd() {
-      var n = document.getElementById('iname').value;
-      var p = parseInt(document.getElementById('iprice').value) || 2000;
-      if (!n) return;
-      var g = document.getElementById('grid');
-      g.innerHTML = '<div class="card" onclick="openRoom(\'' + n + '\',' + p + ')"><div class="thumb" style="background:linear-gradient(135deg,#059669,#18181b)">🎁<span class="live">NEW</span><span class="price">₹' + p + '</span></div><div class="info"><div class="title">' + n + '</div><div class="host">' + curUser + '</div></div></div>' + g.innerHTML;
-      document.getElementById('iname').value = '';
-      document.getElementById('iprice').value = '';
-      openRoom(n, p);
-    }
-  </script>
-</body>
-</html>
+
