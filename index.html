@@ -5,6 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BidTok.live</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .thumb {
+      background-size: cover !important;
+      background-position: center !important;
+      min-height: 170px;
+    }
+    .sell-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .sell-modal.open {
+      display: flex;
+    }
+    .sell-box {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      color: #fff;
+    }
+    .sell-box input {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 8px 0 14px;
+      border-radius: 10px;
+      border: 1px solid #3f3f46;
+      background: #09090b;
+      color: #fff;
+      box-sizing: border-box;
+    }
+    .sell-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: #27272a;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -15,9 +68,10 @@
         <div class="search-box">🔍 Search live shows...</div>
       </div>
 
-      <div class="feed-grid">
+      <div class="feed-grid" id="feedGrid">
+        <!-- Product 1 -->
         <div class="card" onclick="openLiveRoom('Travis Scott x Jordan 1 Low', 4500)">
-          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent), url('https://unsplash.com');">
+          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.1)), url('https://unsplash.com');">
             <span class="badge-live">LIVE • 1.2K</span>
             <span class="badge-price">₹4,500</span>
           </div>
@@ -27,14 +81,63 @@
           </div>
         </div>
 
-        <div class="card" onclick="openLiveRoom('Vintage Seiko Watch', 3200)">
-          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent), url('https://unsplash.com');">
+        <!-- Product 2 -->
+        <div class="card" onclick="openLiveRoom('Vintage Seiko Chronograph Watch', 3200)">
+          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.1)), url('https://unsplash.com');">
             <span class="badge-live">LIVE • 842</span>
             <span class="badge-price">₹3,200</span>
           </div>
           <div class="card-body">
             <div class="card-title">Vintage Seiko Watch</div>
             <div class="card-host">@TimepieceClub</div>
+          </div>
+        </div>
+
+        <!-- Product 3 -->
+        <div class="card" onclick="openLiveRoom('iPhone 15 Pro Titanium 256GB', 28000)">
+          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.1)), url('https://unsplash.com');">
+            <span class="badge-live">LIVE • 2.4K</span>
+            <span class="badge-price">₹28,000</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">iPhone 15 Pro Titanium</div>
+            <div class="card-host">@TechDrops_Gurgaon</div>
+          </div>
+        </div>
+
+        <!-- Product 4 -->
+        <div class="card" onclick="openLiveRoom('Sony WH-1000XM5 ANC Headphones', 6500)">
+          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.1)), url('https://unsplash.com');">
+            <span class="badge-live">LIVE • 615</span>
+            <span class="badge-price">₹6,500</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Sony XM5 Headphones</div>
+            <div class="card-host">@AudioGear_Live</div>
+          </div>
+        </div>
+
+        <!-- Product 5 -->
+        <div class="card" onclick="openLiveRoom('PlayStation 5 DualSense Bundle', 18500)">
+          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.1)), url('https://unsplash.com');">
+            <span class="badge-live">LIVE • 1.9K</span>
+            <span class="badge-price">₹18,500</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">PS5 Gaming Bundle</div>
+            <div class="card-host">@GamerZone_India</div>
+          </div>
+        </div>
+
+        <!-- Product 6 -->
+        <div class="card" onclick="openLiveRoom('Luxury Leather Designer Handbag', 5400)">
+          <div class="thumb" style="background-image: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.1)), url('https://unsplash.com');">
+            <span class="badge-live">LIVE • 930</span>
+            <span class="badge-price">₹5,400</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Designer Leather Bag</div>
+            <div class="card-host">@LuxeCloset_Jaipur</div>
           </div>
         </div>
       </div>
@@ -74,11 +177,28 @@
       </div>
     </div>
 
+    <!-- Add New Product Modal (+ Sell Button) -->
+    <div id="sellModal" class="sell-modal">
+      <div class="sell-box">
+        <h3 style="margin-top:0; color:#FFDE00;">➕ Add Live Auction Product</h3>
+        <label style="font-size:12px; color:#a1a1aa;">Product Name</label>
+        <input id="newProdName" placeholder="e.g. Nike Dunk Low Panda" />
+        <label style="font-size:12px; color:#a1a1aa;">Starting Bid (₹)</label>
+        <input id="newProdPrice" type="number" placeholder="e.g. 2500" />
+        <label style="font-size:12px; color:#a1a1aa;">Image URL (Optional)</label>
+        <input id="newProdImg" placeholder="Leave blank for auto HD image" />
+        <div class="sell-actions">
+          <button class="btn-cancel" onclick="closeSellModal()">Cancel</button>
+          <button class="btn-yellow" style="flex:1; margin:0;" onclick="addNewProduct()">Go Live</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
       <button class="nav-btn active" onclick="closeLiveRoom()">🏠<br>Home</button>
       <button class="nav-btn" onclick="closeLiveRoom()">🔥<br>Browse</button>
-      <button class="nav-btn" onclick="openLiveRoom('Live Seller Stream', 1500)">➕<br>Sell</button>
+      <button class="nav-btn" onclick="openSellModal()">➕<br>Sell</button>
       <button class="nav-btn">🔔<br>Activity</button>
       <button class="nav-btn">👤<br>Profile</button>
     </nav>
@@ -97,7 +217,6 @@
       lotNumber = 1;
       updateUI();
 
-      // पूरे शो में केवल 1 बार कैमरा चालू होगा (Next Lot पर वीडियो रीकनेक्ट नहीं होगा)
       if (!cameraStarted) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
@@ -114,38 +233,23 @@
       document.getElementById('feedScreen').style.display = 'block';
     }
 
-    function placeBid() {
-      currentBid += 250;
-      updateUI();
-      addMessage('@Chandrika', `Bid ₹${currentBid.toLocaleString()}!`);
+    function openSellModal() {
+      document.getElementById('sellModal').classList.add('open');
     }
 
-    function nextLot() {
-      lotNumber++;
-      currentBid = 1000;
-      updateUI();
-      addMessage('@System', `Started LOT #${lotNumber} (Stream connected without interruption)`);
+    function closeSellModal() {
+      document.getElementById('sellModal').classList.remove('open');
     }
 
-    function updateUI() {
-      document.getElementById('lotLabel').innerText = `LOT #${lotNumber} • LIVE`;
-      document.getElementById('bidDisplay').innerText = `₹${currentBid.toLocaleString()}`;
-      document.getElementById('bidBtn').innerText = `⚡ BID ₹${(currentBid + 250).toLocaleString()}`;
-    }
+    function addNewProduct() {
+      const name = document.getElementById('newProdName').value.trim();
+      const price = parseInt(document.getElementById('newProdPrice').value, 10) || 1500;
+      const customImg = document.getElementById('newProdImg').value.trim();
+      const defaultImg = 'https://unsplash.com';
+      const imgUrl = customImg || defaultImg;
 
-    function sendChat(e) {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      if (!input.value.trim()) return;
-      addMessage('@Chandrika', input.value);
-      input.value = '';
-    }
+      if (!name) return;
 
-    function addMessage(user, text) {
-      const box = document.getElementById('chatBox');
-      box.innerHTML += `<div class="msg"><b>${user}:</b> ${text}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }
-  </script>
-</body>
-</html>
+      const grid = document.getElementById('feedGrid');
+      const cardHTML = `
+
